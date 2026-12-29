@@ -30,6 +30,22 @@ Sign in with your Spotify account to access your playlists, Liked Songs, podcast
 - Themes and a compact mini player
 - Low memory usage compared to the official client
 
+## Install
+
+One command installs Stopify on any Linux distribution and adds it to your applications menu:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ahmedashraf22100/Stopify/main/install.sh | sh
+```
+
+To remove it later:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ahmedashraf22100/Stopify/main/install.sh | sh -s -- --uninstall
+```
+
+You can also download the AppImage directly from the [latest release](https://github.com/ahmedashraf22100/Stopify/releases/latest).
+
 ## Build from source
 
 Requires Rust 1.90+, a C compiler, a working Vulkan driver, and audio/SSL/D-Bus/windowing development headers.

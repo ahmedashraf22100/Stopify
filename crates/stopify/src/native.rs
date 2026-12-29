@@ -11,13 +11,117 @@ use windows::{
     Win32::{Media::MediaFoundation::*, System::Com::*, UI::Shell::*},
 };
 
-/// Asks with the first dialog tool of the desktop that is installed.
+/// Asks with the first dialog tool of the desktop that is installed,
+/// falling back to the xdg-desktop-portal file chooser (GNOME ships
+/// neither zenity nor kdialog, so without this the pickers did nothing).
 #[cfg(all(not(windows), not(target_os = "macos")))]
-fn run_dialog(zenity: &[&str], kdialog: &[&str]) -> Option<String> {
-    [("zenity", zenity), ("kdialog", kdialog)].into_iter().find_map(|(bin, args)| {
-        let out = std::process::Command::new(bin).args(args).output().ok()?;
-        printed_path(out)
-    })
+fn run_dialog(
+    zenity: &[&str],
+    kdialog: &[&str],
+    title: &str,
+    directory: bool,
+    filter: Option<(&str, &[&str])>,
+) -> Option<String> {
+    [("zenity", zenity), ("kdialog", kdialog)]
+        .into_iter()
+        .find_map(|(bin, args)| {
+            let out = std::process::Command::new(bin).args(args).output().ok()?;
+            printed_path(out)
+        })
+        .or_else(|| portal_pick(title, directory, filter))
+}
+
+/// File chooser through org.freedesktop.portal.FileChooser. The portal
+/// answers asynchronously: OpenFile returns a request object path and the
+/// result arrives as its Response signal, so subscribe (via a unique
+/// handle token, which fixes the request path) before making the call.
+#[cfg(all(not(windows), not(target_os = "macos")))]
+fn portal_pick(title: &str, directory: bool, filter: Option<(&str, &[&str])>) -> Option<String> {
+    use std::collections::HashMap;
+    use zbus::blocking::{Connection, MessageIterator};
+    use zbus::zvariant::{OwnedObjectPath, OwnedValue, Str, Value};
+
+    let conn = Connection::session().ok()?;
+    let sender = conn.unique_name()?.as_str().trim_start_matches(':').replace('.', "_");
+    let token = format!(
+        "stopify_{}_{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    );
+    let request_path = format!("/org/freedesktop/portal/desktop/request/{sender}/{token}");
+    let rule = zbus::MatchRule::builder()
+        .msg_type(zbus::message::Type::Signal)
+        .interface("org.freedesktop.portal.Request")
+        .ok()?
+        .member("Response")
+        .ok()?
+        .path(request_path.as_str())
+        .ok()?
+        .build();
+    let mut responses = MessageIterator::for_match_rule(rule, &conn, Some(1)).ok()?;
+
+    let mut options: HashMap<&str, Value> = HashMap::new();
+    options.insert("handle_token", Value::from(Str::from(token)));
+    options.insert("modal", Value::from(true));
+    if directory {
+        options.insert("directory", Value::from(true));
+    }
+    if let Some((name, patterns)) = filter {
+        // a(sa(us)): filter name plus (type, pattern) pairs; type 0 is a glob.
+        let globs: Vec<(u32, String)> =
+            patterns.iter().map(|p| (0, (*p).to_string())).collect();
+        options.insert("filters", Value::from(vec![(name.to_string(), globs)]));
+    }
+    let reply = conn
+        .call_method(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            Some("org.freedesktop.portal.FileChooser"),
+            "OpenFile",
+            &("", title, options),
+        )
+        .ok()?;
+    let _handle: OwnedObjectPath = reply.body().deserialize().ok()?;
+
+    let message = responses.next()?.ok()?;
+    let (response, results): (u32, HashMap<String, OwnedValue>) =
+        message.body().deserialize().ok()?;
+    if response != 0 {
+        return None; // cancelled or failed
+    }
+    let uris: Vec<String> = Vec::try_from(results.get("uris")?.try_clone().ok()?).ok()?;
+    uri_to_path(uris.first()?)
+}
+
+/// Turns a file:// URI from the portal into a plain path.
+#[cfg(all(not(windows), not(target_os = "macos")))]
+fn uri_to_path(uri: &str) -> Option<String> {
+    let rest = uri.strip_prefix("file://")?;
+    let path = if let Some(p) = rest.strip_prefix("localhost") {
+        p
+    } else if rest.starts_with('/') {
+        rest
+    } else {
+        return None; // a remote host; not a local path
+    };
+    let bytes = path.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).ok()?;
+            out.push(u8::from_str_radix(hex, 16).ok()?);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    let path = String::from_utf8_lossy(&out).into_owned();
+    (!path.is_empty()).then_some(path)
 }
 
 /// Asks with a `choose …` command of AppleScript.
@@ -67,7 +171,7 @@ pub fn pick_folder() -> Option<String> {
         crate::i18n::tr("Choose a music folder")
     ));
     #[cfg(not(any(windows, target_os = "macos")))]
-    run_dialog(&["--file-selection", "--directory"], &["--getexistingdirectory", "."])
+    run_dialog(&["--file-selection", "--directory"], &["--getexistingdirectory", "."], "Choose a music folder", true, None)
 }
 
 pub fn pick_image() -> Option<String> {
@@ -79,6 +183,9 @@ pub fn pick_image() -> Option<String> {
     run_dialog(
         &["--file-selection", "--file-filter=Images | *.png *.jpg *.jpeg"],
         &["--getopenfilename", ".", "*.png *.jpg *.jpeg"],
+        "Choose cover image",
+        false,
+        Some(("Images", &["*.png", "*.jpg", "*.jpeg"])),
     )
 }
 
@@ -91,6 +198,9 @@ pub fn pick_extension() -> Option<String> {
     run_dialog(
         &["--file-selection", "--file-filter=JavaScript | *.js"],
         &["--getopenfilename", ".", "*.js"],
+        "Choose extension (.js)",
+        false,
+        Some(("JavaScript", &["*.js"])),
     )
 }
 
@@ -103,6 +213,9 @@ pub fn pick_theme() -> Option<String> {
     run_dialog(
         &["--file-selection", "--file-filter=Themes | *.css"],
         &["--getopenfilename", ".", "*.css"],
+        "Choose theme (.css)",
+        false,
+        Some(("Themes", &["*.css"])),
     )
 }
 
