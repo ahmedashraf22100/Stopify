@@ -1,11 +1,11 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/mystify-proto",
-    "crates/mystify-core",
-    "crates/mystify-audio",
-    "crates/mystify-player",
-    "crates/mystify",
+    "crates/stopify-proto",
+    "crates/stopify-core",
+    "crates/stopify-audio",
+    "crates/stopify-player",
+    "crates/stopify",
 ]
 
 [workspace.package]
@@ -32,7 +32,7 @@ panic = "abort"
 strip = "symbols"
 
 # Keep hot DSP, audio codec, crypto, image, and GPU crates at full speed.
-[profile.release.package.mystify-audio]
+[profile.release.package.stopify-audio]
 opt-level = 3
 [profile.release.package.rust-glass]
 opt-level = 3

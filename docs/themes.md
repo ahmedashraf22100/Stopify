@@ -1,38 +1,38 @@
 # Theme & Scripting Guide
 
-Mystify themes are single `.css` files that control colors, radii, spacing, fonts, wallpapers, panel arrangement, and optional sandboxed JavaScript reactivity. Themes work directly in the downloaded app with automatic hot-reload.
+Stopify themes are single `.css` files that control colors, radii, spacing, fonts, wallpapers, panel arrangement, and optional sandboxed JavaScript reactivity. Themes work directly in the downloaded app with automatic hot-reload.
 
-## How themes work in Mystify
+## How themes work in Stopify
 
-Mystify has two built-in interface layouts:
+Stopify has two built-in interface layouts:
 
 - **Liquid Glass:** Translucent frosted-glass panels over a blurred album backdrop (plus optional **Moving background**, **Desktop behind the glass**, **Glass blur**, **Glass opacity**, and **Dynamic accent from cover art** right in **Settings → Appearance**). Uses the gallery's Liquid Glass themes and `custom.css`.
-- **Mystify (flat layout):** Fast solid/layered panels with full custom theme support — including custom `.css` files, panel arrangement (`--player: top`, `--library: right`, `--player-cover: record`, etc.), and reactive `<script>` blocks.
+- **Stopify (flat layout):** Fast solid/layered panels with full custom theme support — including custom `.css` files, panel arrangement (`--player: top`, `--library: right`, `--player-cover: record`, etc.), and reactive `<script>` blocks.
 
 ### Priority order (lowest -> highest)
 
 When multiple theme sources set the same variable, higher layers win:
 
-1. Layout defaults (`Liquid Glass` or `Mystify`)
+1. Layout defaults (`Liquid Glass` or `Stopify`)
 2. Selected gallery or custom `.css` theme file
-3. That theme's `<script>` (`Mystify.theme.set(...)`)
+3. That theme's `<script>` (`Stopify.theme.set(...)`)
 4. Global `custom.css` (**Settings → Appearance → Custom CSS (hot-reload)**)
-5. Extension `Mystify.theme.set(...)`
+5. Extension `Stopify.theme.set(...)`
 6. Native **Dynamic accent from cover art** toggle (overrides `--accent` while active) and Liquid Glass **Glass blur** / **Glass opacity** sliders
 
 ## Creating & editing a theme
 
 ### With code
 
-1. Open **Settings → Appearance**, pick the **Mystify** layout, then select **Themes**.
+1. Open **Settings → Appearance**, pick the **Stopify** layout, then select **Themes**.
 2. Click **New theme** (starts from your current look) or pick any gallery theme and click **Change a copy**.
-3. Edit the generated `.css` file and save — Mystify reloads it automatically within ~1 second.
+3. Edit the generated `.css` file and save — Stopify reloads it automatically within ~1 second.
 
 Use **Edit code** to reopen the file, **Themes folder** to open `<data_dir>/themes`, and **Remove theme** to hide it (renamed to `.bak` so you can recover it anytime).
 
 ### Without code
 
-Click **Change without code** below your theme to adjust **Colors**, **Shapes and sizes**, **Arrangement**, and **Font** interactively while Mystify writes the `.css` file for you.
+Click **Change without code** below your theme to adjust **Colors**, **Shapes and sizes**, **Arrangement**, and **Font** interactively while Stopify writes the `.css` file for you.
 
 ## File structure & metadata
 
@@ -91,8 +91,8 @@ Any omitted variable inherits a sensible default derived from your main palette.
 | `--accent` | Active indicators, sliders, highlights, primary accents |
 | `--text`, `--muted`, `--faint` | Primary, secondary, and subtle text hierarchy |
 | `--ink` | Foreground text/icons drawn on top of bright accent fills |
-| `--panel`, `--raised`, `--hover` | Base panel fill, elevated cards/inputs, and hovered card fill (Mystify layout) |
-| `--panel-border` | Optional border stroke around Mystify layout panels |
+| `--panel`, `--raised`, `--hover` | Base panel fill, elevated cards/inputs, and hovered card fill (Stopify layout) |
+| `--panel-border` | Optional border stroke around Stopify layout panels |
 | `--popup` | Context menus, popovers, and modal dialogs |
 | `--button-bg`, `--button-hover-bg`, `--button-color`, `--button-border` | Default button background, hover fill, text/icon color, and border |
 | `--button-active-bg`, `--button-active-color` | Selected / active toggle pills and chips |
@@ -116,7 +116,7 @@ Values outside the allowed range are automatically clamped so layouts never brea
 
 ### Layout arrangement
 
-First value listed is the default. Most arrangement variables apply to the Mystify (`@layout spotify`) layout:
+First value listed is the default. Most arrangement variables apply to the Stopify (`@layout spotify`) layout:
 
 | Variable | Values | Effect |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ A **Custom background** chosen in **Settings → Appearance** takes precedence o
 
 ### Light themes
 
-Whenever `--bg-top` has high luminance (`luma > 0.5`), Mystify automatically switches into light-theme mode: borders, hover fills, dividers, and sliders invert to dark tones automatically. Just supply dark values for `--text`, `--muted`, and `--faint`, and verify contrast.
+Whenever `--bg-top` has high luminance (`luma > 0.5`), Stopify automatically switches into light-theme mode: borders, hover fills, dividers, and sliders invert to dark tones automatically. Just supply dark values for `--text`, `--muted`, and `--faint`, and verify contrast.
 
 ## Reactive theme scripts (`<script>`)
 
@@ -173,7 +173,7 @@ A theme `.css` file can include one `<script>...</script>` block after its CSS r
 }
 
 <script>
-const { theme, Player, settings } = Mystify;
+const { theme, Player, settings } = Stopify;
 
 settings.define([
     { id: "soft", type: "toggle", label: "Soft saturation", default: false },
@@ -224,18 +224,18 @@ Each `theme.set({...})` call replaces the previous script overrides; omitted key
 | `Player.addEventListener(type, fn)` | Listen to `"colorchange"`, `"songchange"`, `"onplaypause"`, `"onprogress"` |
 | `Player.getProgressPercent()` | Song progress fraction (`0..1`) |
 | `settings.define(fields)`, `settings.get(id)`, `settings.onChange(fn)` | Native options displayed directly under your theme in Settings |
-| `new Mystify.Topbar.Button(label, icon, fn)` | Optional quick-toggle button in the top bar (e.g. light/dark switch) |
+| `new Stopify.Topbar.Button(label, icon, fn)` | Optional quick-toggle button in the top bar (e.g. light/dark switch) |
 | `setInterval(fn, ms)` | Periodic updates (e.g. clock-based day/night color drift) |
 
-If your script throws an error, Mystify displays the error directly below the theme in **Settings → Appearance**.
+If your script throws an error, Stopify displays the error directly below the theme in **Settings → Appearance**.
 
 ## Sharing & submitting to the built-in gallery
 
-- **Quick share (no wallpaper):** Click **Copy theme** in Settings and paste the text anywhere. Recipients copy the text and press **Ctrl+V** inside Mystify.
-- **Share with wallpaper:** Send the `.css` file together with its image file; recipients drop the `.css` file onto Mystify (with the image in the same folder).
+- **Quick share (no wallpaper):** Click **Copy theme** in Settings and paste the text anywhere. Recipients copy the text and press **Ctrl+V** inside Stopify.
+- **Share with wallpaper:** Send the `.css` file together with its image file; recipients drop the `.css` file onto Stopify (with the image in the same folder).
 - **Add to the built-in gallery:**
   1. Include `@name`, `@author`, `@layout`, and `@about`.
   2. Define at least `--bg-top`, `--bg-bottom`, `--panel`, `--raised`, `--hover`, `--text`, `--muted`, and `--accent` (no `--wallpaper`, since binary wallpapers are not bundled).
-  3. Add your file under [`themes/`](../themes) and register it in `FILES` inside [`crates/mystify/src/themes/gallery.rs`](../crates/mystify/src/themes/gallery.rs).
-  4. Run `cargo test --locked -p mystify gallery` — this automatically checks readability/contrast on every surface.
+  3. Add your file under [`themes/`](../themes) and register it in `FILES` inside [`crates/stopify/src/themes/gallery.rs`](../crates/stopify/src/themes/gallery.rs).
+  4. Run `cargo test --locked -p stopify gallery` — this automatically checks readability/contrast on every surface.
   5. Open a pull request with a screenshot.

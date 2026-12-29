@@ -37,25 +37,25 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Test
-        run: cargo test --locked --no-fail-fast -p rust-glass -p mystify -p mystify-player -p mystify-audio -p mystify-core -p mystify-proto
+        run: cargo test --locked --no-fail-fast -p rust-glass -p stopify -p stopify-player -p stopify-audio -p stopify-core -p stopify-proto
       # WGSL is only compiled when the program starts, so draw once on a software adapter: WARP
       # on Windows, lavapipe on Linux.
       - name: Draw on a software adapter
         if: ${{ !cancelled() }}
-        run: cargo test --locked --no-fail-fast -p rust-glass -p mystify -p mystify-player -p mystify-audio -p mystify-core -p mystify-proto --tests see_through_glass -- --ignored --nocapture
+        run: cargo test --locked --no-fail-fast -p rust-glass -p stopify -p stopify-player -p stopify-audio -p stopify-core -p stopify-proto --tests see_through_glass -- --ignored --nocapture
       - name: Build
         if: ${{ !cancelled() }}
-        run: cargo build --locked --release -p mystify
+        run: cargo build --locked --release -p stopify
       - name: Pack for trying it out
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: |
           mkdir pack
-          cp target/release/Mystify packaging/linux/mystify.desktop packaging/linux/INSTALL.txt pack/
-          cp assets/logo-256.png pack/mystify.png
-          tar -czf mystify-linux.tar.gz -C pack Mystify mystify.desktop mystify.png INSTALL.txt
+          cp target/release/Stopify packaging/linux/stopify.desktop packaging/linux/INSTALL.txt pack/
+          cp assets/logo-256.png pack/stopify.png
+          tar -czf stopify-linux.tar.gz -C pack Stopify stopify.desktop stopify.png INSTALL.txt
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         with:
-          name: mystify-linux
-          path: mystify-linux.tar.gz
+          name: stopify-linux
+          path: stopify-linux.tar.gz
           if-no-files-found: error

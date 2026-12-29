@@ -1,9 +1,9 @@
-# Mystify 0.9.7
+# Stopify 0.9.7
 
 ## What's new
 
 - **Major Desktop Glass & Liquid Glass GPU reductions:**
-  - Added DXGI dirty-rect and move-rect filtering to Windows **Desktop behind the glass** capture so animations outside Mystify's window (other apps, taskbar updates, browsers) no longer trigger D3D11 copies, mip generation, staging readbacks, or full-window redraws; cached mipmap validity so window moves don't regenerate unchanged mips.
+  - Added DXGI dirty-rect and move-rect filtering to Windows **Desktop behind the glass** capture so animations outside Stopify's window (other apps, taskbar updates, browsers) no longer trigger D3D11 copies, mip generation, staging readbacks, or full-window redraws; cached mipmap validity so window moves don't regenerate unchanged mips.
   - Removed expensive chromatic dispersion and light spill from the full-window desktop background glass sheet while keeping frosted blur, refraction, and dim intact, and tuned stationary desktop capture cadence to 20 fps focused / 1 fps unfocused (dragging stays 60 fps).
   - Optimized the **Maximum** Liquid Glass shader: eliminated dead `lod < 1` bicubic fetches, switched blurred half-resolution glass interiors to single-tap hardware trilinear filtering (8x fewer fetches), cut rainbow rim supersampling fetches by up to 12x, and tightened automatic quality step-down budget to `10 ms`.
 - **Overhauled crash reports & live debug logs:**
@@ -18,8 +18,8 @@
 
 | File | Use it to |
 | --- | --- |
-| `Mystify-0.9.7-Setup.exe` | Install Mystify on Windows 10 or 11 |
-| `Mystify-0.9.7-Portable.exe` | Run Mystify without installing |
+| `Stopify-0.9.7-Setup.exe` | Install Stopify on Windows 10 or 11 |
+| `Stopify-0.9.7-Portable.exe` | Run Stopify without installing |
 | `SHA256SUMS.txt` | Check the SHA-256 hash of each download |
 
 The Windows builds are unsigned. Compare the SHA-256 hash of your download with its entry in `SHA256SUMS.txt` before running it.

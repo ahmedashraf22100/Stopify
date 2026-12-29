@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Stopify
+GenericName=Music Player
+Comment=Listen to Spotify
+Exec=Stopify
+Icon=stopify
+Terminal=false
+Categories=AudioVideo;Audio;Music;Player;
+Keywords=spotify;music;player;
+StartupWMClass=stopify
