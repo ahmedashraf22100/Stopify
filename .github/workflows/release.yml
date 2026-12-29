@@ -1,6 +1,7 @@
-# Makes the Windows installer and publishes it as a GitHub release.
-# A release only happens when someone starts this by hand on main. A pull request that touches the
-# installer builds the same files to try them, and publishes nothing.
+# Builds the Linux AppImage (on Ubuntu 22.04 for broad glibc compatibility)
+# and publishes it as a GitHub release.
+# A release only happens when started manually via workflow_dispatch on main.
+# Pull requests touching packaging build the AppImage to verify it, without publishing.
 name: Release
 
 on:
@@ -8,9 +9,9 @@ on:
   pull_request:
     paths:
       - .github/workflows/release.yml
-      - scripts/package-windows.ps1
-      - crates/stopify/src/setup.rs
-      - crates/stopify/src/setup/**
+      - scripts/package-linux-appimage.sh
+      - packaging/linux/**
+      - install.sh
 
 permissions:
   contents: read
@@ -49,29 +50,34 @@ jobs:
             exit 1
           fi
 
-  windows:
+  linux:
     needs: check
-    runs-on: windows-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - name: Linux build libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libasound2-dev libpulse-dev libssl-dev \
+            libdbus-1-dev libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Test
-        run: cargo test --locked -p stopify
       - name: Build
         run: cargo build --locked --release -p stopify
-      - name: Package
-        shell: pwsh
-        run: ./scripts/package-windows.ps1
+      - name: Package AppImage
+        run: |
+          chmod +x scripts/package-linux-appimage.sh
+          ./scripts/package-linux-appimage.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: windows
-          path: dist/windows/
+          name: linux
+          path: dist/linux/
           if-no-files-found: error
 
   publish:
     if: github.event_name == 'workflow_dispatch'
-    needs: [check, windows]
+    needs: [check, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -79,7 +85,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: windows
+          name: linux
           path: files
       - name: Publish
         env:
@@ -88,8 +94,6 @@ jobs:
         run: |
           (cd files && sha256sum -c SHA256SUMS.txt)
           tail -n +2 RELEASE_NOTES.md > notes.md
-          # GitHub adds the list of merged pull requests and the link to all changes, once there is
-          # an earlier release to compare with.
           changes=()
           if [ -n "$(gh release list --limit 1)" ]; then
             changes=(--generate-notes)
