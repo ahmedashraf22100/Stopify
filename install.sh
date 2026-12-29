@@ -12,6 +12,7 @@ ICON="$HOME/.local/share/icons/hicolor/256x256/apps/stopify.png"
 DESKTOP="$HOME/.local/share/applications/stopify.desktop"
 
 if [ "${1:-}" = "--uninstall" ]; then
+    pkill -x Stopify 2>/dev/null || true
     rm -f "$BIN" "$ICON" "$DESKTOP"
     if command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
