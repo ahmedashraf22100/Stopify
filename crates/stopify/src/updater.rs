@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
-const RELEASES_API: &str = "https://api.github.com/repos/Angelydapeely56/Stopify/releases/latest";
+const RELEASES_API: &str = "https://api.github.com/repos/ahmedashraf22100/Stopify/releases/latest";
 const MAX_UPDATE_BYTES: u64 = 400 * 1024 * 1024;
 
 #[derive(Clone, Debug, serde::Deserialize)]
@@ -132,7 +132,19 @@ fn fetch_latest() -> Result<Option<UpdateRelease>, String> {
     let asset = release
         .assets
         .iter()
-        .find(|a| a.name == wanted)
+        .find(|a| {
+            a.name == wanted
+                || {
+                    #[cfg(target_os = "linux")]
+                    {
+                        own_appimage().is_some() && a.name == "Stopify-x86_64.AppImage"
+                    }
+                    #[cfg(not(target_os = "linux"))]
+                    {
+                        false
+                    }
+                }
+        })
         .ok_or_else(|| format!("release {} has no asset {wanted}", release.tag_name))?;
     if asset.size == 0 || asset.size > MAX_UPDATE_BYTES {
         return Err(tr("release asset has an invalid size").into());

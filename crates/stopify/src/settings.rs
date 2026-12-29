@@ -1067,8 +1067,8 @@ impl Desk {
                         ui.hyperlink(tr("Spotify Terms of Use"), "https://www.spotify.com/legal/end-user-agreement/");
                         ui.hyperlink(tr("Spotify Privacy Policy"), "https://www.spotify.com/legal/privacy-policy/");
                         para(ui, tr("Stopify’s source code is available under the MIT License and comes without warranty. Some bundled resources have separate terms."));
-                        ui.hyperlink(tr("PlayPlay resource credits"), "https://github.com/Angelydapeely56/Stopify/blob/main/crates/stopify-core/src/playplay/data/NOTICE.md");
-                        ui.hyperlink(tr("Lyrics dictionary licenses"), "https://github.com/Angelydapeely56/Stopify/blob/main/crates/stopify-core/src/readings/data/NOTICE.md");
+                        ui.hyperlink(tr("PlayPlay resource credits"), "https://github.com/ahmedashraf22100/Stopify/blob/main/crates/stopify-core/src/playplay/data/NOTICE.md");
+                        ui.hyperlink(tr("Lyrics dictionary licenses"), "https://github.com/ahmedashraf22100/Stopify/blob/main/crates/stopify-core/src/readings/data/NOTICE.md");
                         if this.fold(ui, "mit-license", tr("View MIT license"), "") {
                             this.fold_body(ui, |_this, ui| {
                                 for paragraph in include_str!("../../../LICENSE").replace("\r\n", "\n").trim().split("\n\n") {

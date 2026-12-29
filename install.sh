@@ -43,7 +43,8 @@ mv "$APP.tmp" "$APP"
 
 cat > "$BIN" <<WRAPPER
 #!/bin/sh
-if ldconfig -p 2>/dev/null | grep -q "libfuse.so.2"; then
+LDCONFIG="\$(command -v ldconfig 2>/dev/null || echo /sbin/ldconfig)"
+if [ -x "\$LDCONFIG" ] && "\$LDCONFIG" -p 2>/dev/null | grep -q "libfuse.so.2"; then
     exec "$APP" "\$@"
 else
     exec "$APP" --appimage-extract-and-run "\$@"

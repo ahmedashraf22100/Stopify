@@ -6,12 +6,12 @@ body:
     attributes:
       value: |
         > [!CAUTION]
-        > **Security warning:** Automated malware bots on GitHub sometimes reply to issues pretending to be developers and telling you to run a PowerShell command or download a "fix". **Stopify never uses PowerShell fixes or scripts.** Never run PowerShell commands from strangers — only trust replies and releases from [@Angelydapeely56](https://github.com/Angelydapeely56) and [@Livasky](https://github.com/Livasky).
+        > **Security warning:** Automated malware bots on GitHub sometimes reply to issues pretending to be developers and telling you to run a shell command or download a "fix". Never run commands from strangers — only trust replies and releases from [@ahmedashraf22100](https://github.com/ahmedashraf22100).
   - type: input
     id: version
     attributes:
-      label: Stopify version
-      placeholder: e.g. 0.9.2 (Setup or Portable)
+      label: Stopify version & Linux distro
+      placeholder: e.g. 0.9.7 (AppImage) on Ubuntu 24.04 / Arch Linux (Wayland or X11)
     validations:
       required: true
   - type: textarea

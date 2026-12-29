@@ -41,4 +41,4 @@ All of these can be built today with the sandboxed JavaScript API:
 | Create a playlist seeded from the current track | `Stopify.playlists.create`, `Stopify.playlists.add` (`playlists`) |
 | Scrobble or sync playback to a webhook/service | `fetch`, `songchange` (`network`) |
 
-Extensions cannot add full custom pages, play separate audio streams, read arbitrary local files, or access your Spotify credentials. If your idea needs a new native capability, open a feature request on [GitHub Issues](https://github.com/Angelydapeely56/Stopify/issues).
+Extensions cannot add full custom pages, play separate audio streams, read arbitrary local files, or access your Spotify credentials. If your idea needs a new native capability, open a feature request on [GitHub Issues](https://github.com/ahmedashraf22100/Stopify/issues).

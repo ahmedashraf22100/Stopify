@@ -28,7 +28,7 @@ fn system_dir(name: &str) -> PathBuf {
     base.map_or_else(|| PathBuf::from(format!(".{name}")), |b| b.join(name))
 }
 const OLD: &str = "rustify";
-const PREVIOUS: &str = "stopify";
+const PREVIOUS: &str = "mystify";
 const NAMES: [&str; 3] = ["stopify", PREVIOUS, OLD];
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 

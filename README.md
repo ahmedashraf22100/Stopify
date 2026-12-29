@@ -69,6 +69,10 @@ cargo run --locked --release -p stopify
 
 If Wayland misbehaves on your GPU driver, try launching with `WINIT_UNIX_BACKEND=x11`.
 
+## Credits
+
+Linux port of [Mystify](https://github.com/Angelydapeely56/Mystify) (originally built for Windows by the Rustify / Mystify contributors).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

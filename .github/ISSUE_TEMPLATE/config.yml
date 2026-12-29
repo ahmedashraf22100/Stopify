@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Official Releases (Windows)
-    url: https://github.com/Angelydapeely56/Stopify/releases/latest
-    about: Only download Stopify from official GitHub Releases — never run PowerShell commands from strangers.
+  - name: Official Releases (Linux)
+    url: https://github.com/ahmedashraf22100/Stopify/releases/latest
+    about: Only download Stopify from official GitHub Releases — never run untrusted commands from strangers.
