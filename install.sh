@@ -8,12 +8,14 @@ APP_URL="https://github.com/ahmedashraf22100/Stopify/releases/latest/download/St
 ICON_URL="https://raw.githubusercontent.com/ahmedashraf22100/Stopify/main/assets/logo-256.png"
 BIN_DIR="$HOME/.local/bin"
 BIN="$BIN_DIR/stopify"
+APP="$HOME/.local/lib/stopify/Stopify-x86_64.AppImage"
 ICON="$HOME/.local/share/icons/hicolor/256x256/apps/stopify.png"
 DESKTOP="$HOME/.local/share/applications/stopify.desktop"
 
 if [ "${1:-}" = "--uninstall" ]; then
     pkill -x Stopify 2>/dev/null || true
     rm -f "$BIN" "$ICON" "$DESKTOP"
+    rm -rf "$HOME/.local/lib/stopify"
     if command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
     fi
@@ -32,12 +34,22 @@ download() {
     fi
 }
 
-mkdir -p "$BIN_DIR" "$(dirname "$ICON")" "$(dirname "$DESKTOP")"
+mkdir -p "$BIN_DIR" "$(dirname "$ICON")" "$(dirname "$DESKTOP")" "$(dirname "$APP")"
 
 echo "Downloading Stopify..."
-download "$APP_URL" "$BIN.tmp"
-chmod +x "$BIN.tmp"
-mv "$BIN.tmp" "$BIN"
+download "$APP_URL" "$APP.tmp"
+chmod +x "$APP.tmp"
+mv "$APP.tmp" "$APP"
+
+cat > "$BIN" <<WRAPPER
+#!/bin/sh
+if ldconfig -p 2>/dev/null | grep -q "libfuse.so.2"; then
+    exec "$APP" "\$@"
+else
+    exec "$APP" --appimage-extract-and-run "\$@"
+fi
+WRAPPER
+chmod +x "$BIN"
 
 download "$ICON_URL" "$ICON" || echo "Icon download failed; continuing without it." >&2
 
