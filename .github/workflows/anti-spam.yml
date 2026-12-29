@@ -22,8 +22,7 @@ jobs:
           script: |
             const TRUSTED_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
             const TRUSTED_USERS = new Set([
-              'angelydapeely56',
-              'livasky',
+              'ahmedashraf22100',
               'dependabot[bot]',
               'github-actions[bot]',
             ]);
@@ -66,6 +65,7 @@ jobs:
             const SAFE_PIPE_URLS = [
               /https:\/\/sh\.rustup\.rs\b/i,
               /https:\/\/raw\.githubusercontent\.com\/Homebrew\/install\//i,
+              /https:\/\/raw\.githubusercontent\.com\/ahmedashraf22100\/Stopify\/main\/install\.sh\b/i,
             ];
 
             const RULES = [
@@ -189,7 +189,7 @@ jobs:
                     '> [!CAUTION]',
                     '> **Malware-bot comment removed:** A reply containing a suspected malicious command was automatically deleted from this thread.',
                     '>',
-                    '> If you received an email notification with a PowerShell command or external download link, **do not run it** — it was posted by an automated spam bot, **not** the Stopify developers. Stopify never asks users to run PowerShell scripts or one-line fixes. Only trust replies and releases from [@Angelydapeely56](https://github.com/Angelydapeely56) and [@Livasky](https://github.com/Livasky).',
+                    '> If you received an email notification with a shell/PowerShell command or external download link, **do not run it** — it was posted by an automated spam bot, **not** the Stopify maintainer. Only trust replies and releases from [@ahmedashraf22100](https://github.com/ahmedashraf22100).',
                   ].join('\n'),
                 });
                 core.info(`Posted anti-spam warning notice on #${issueNumber}.`);
